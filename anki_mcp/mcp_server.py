@@ -2,10 +2,20 @@ from typing import Any
 import urllib.request
 from mcp.server.fastmcp import FastMCP
 import json
+from dataclasses import dataclass
+from typing import Optional
+
+ANKI_CONNECT_URL = "http://127.0.0.1:8765"
 
 mcp = FastMCP("Anki Flashcard MCP")
 
-ANKI_CONNECT_URL = "http://127.0.0.1:8765"
+
+@dataclass
+class Note:
+    front: str  # front side of the flashcard
+    back: str  # backside of the flashcard
+    model: str = "Basic"  # type of the card
+    tags: Optional[list[str]] = None  # tags for the card
 
 
 def format_request(action, **params):
@@ -23,9 +33,22 @@ def make_request(action: str, **params: Any) -> dict:
 
 
 @mcp.tool()
-def get_anki_projects() -> str:
-    """Get a list of Anki projects. Returns a JSON string list."""
+def get_anki_decks() -> str:
+    """Get a list of Anki decks. Returns a JSON string list."""
     return json.dumps(make_request("deckNames"))
+
+
+@mcp.tool()
+def add_note(note: Note, deck: str) -> str:
+    """Create a new Anki card (note) in the specified deck. Returns the note ID."""
+    note_dict = {
+        "deckName": deck,
+        "modelName": note.model,
+        "fields": {"Front": note.front, "Back": note.back},
+        "options": {"allowDuplicate": False},
+        "tags": note.tags or [],
+    }
+    return json.dumps(make_request("addNote", note=note_dict))
 
 
 def start_mcp_server():
