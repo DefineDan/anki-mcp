@@ -34,13 +34,22 @@ def make_request(action: str, **params: Any) -> dict:
 
 @mcp.tool()
 def get_anki_decks() -> str:
-    """Get a list of Anki decks. Returns a JSON string list."""
+    """Get a list of existing Anki decks. Returns a JSON string list."""
     return json.dumps(make_request("deckNames"))
 
 
 @mcp.tool()
 def add_note(note: Note, deck: str) -> str:
-    """Create a new Anki card (note) in the specified deck. Returns the note ID."""
+    """
+    Create a new Anki note.
+    Input schema:
+    - note: NoteModel (front, back, tags)
+    - deck: str (existing deck name)
+    Conventions:
+    - For math use LaTeX syntax with \\(...\\) for inline and \\[…\\] for display math.
+    - Escape backslashes (e.g., \\() when placing into JSON or string literals.
+    - DON'T use Markdown (no `**`, `#`, or `$...$`).
+    """
     note_dict = {
         "deckName": deck,
         "modelName": note.model,
