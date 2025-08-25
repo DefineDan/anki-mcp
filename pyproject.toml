@@ -1,9 +1,14 @@
 [project]
 name = "anki-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "Minimal MCP server for adding flashcards to Anki."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "mcp[cli]>=1.13.0",
 ]
+[tool.setuptools.packages.find]
+include = ["anki_mcp*"]
+
+[tool.uv]
+package = true
